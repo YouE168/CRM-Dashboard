@@ -20,6 +20,7 @@ import {
   deleteMentorPayment,
   openReportDocument,
   getMentorW9,
+  getW9Statuses,
   uploadMentorW9,
   openMentorW9,
   sessionLinesToCsv,
@@ -61,6 +62,7 @@ export function MentorPaymentsModal({
   const [lines, setLines] = useState<MentorSessionLine[]>([]);
   const [payments, setPayments] = useState<MentorPaymentRow[]>([]);
   const [w9, setW9] = useState<MentorW9 | null>(null);
+  const [allW9, setAllW9] = useState<Map<string, MentorW9>>(new Map());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -96,6 +98,7 @@ export function MentorPaymentsModal({
       setSelected(new Set());
       const m = mentors.find((x) => x.name === mentorName);
       setW9(m ? await getMentorW9(m.id) : null);
+      setAllW9(await getW9Statuses());
     } catch (e: any) {
       console.error(e);
       setError(e?.message || "Couldn't load this report.");
@@ -290,6 +293,49 @@ export function MentorPaymentsModal({
                   <Upload className="h-3.5 w-3.5" /> {w9Busy ? "Uploading…" : w9 ? "Replace" : "Upload for mentor"}
                 </button>
               </div>
+            </div>
+          )}
+
+          {/* W-9 status for everyone (when no single mentor is chosen) */}
+          {!mentor && mentors.length > 0 && (
+            <div className="rounded-xl border border-gray-200 overflow-hidden">
+              <div className="px-4 py-3 bg-gray-50 border-b border-gray-100">
+                <p className="text-sm font-semibold text-gray-900">W-9 forms</p>
+              </div>
+              <ul className="divide-y divide-gray-50">
+                {mentors.map((m) => {
+                  const f = allW9.get(m.id);
+                  return (
+                    <li key={m.id} className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <div className="flex items-center gap-3">
+                        <span className="font-medium text-gray-900 min-w-[140px]">{m.name}</span>
+                        {f ? (
+                          <span className="text-xs text-gray-600">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 mr-2">On file</span>
+                            {f.file_name} · {new Date(f.uploaded_at).toLocaleDateString()}
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-700">Not uploaded</span>
+                        )}
+                      </div>
+                      <div className="flex gap-2">
+                        {f && (
+                          <>
+                            <button onClick={() => openMentorW9(f, false).catch(() => setError("Couldn't open the W-9."))}
+                              className="flex items-center gap-1 px-2.5 py-1 text-xs text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
+                              <Eye className="h-3.5 w-3.5" /> Preview
+                            </button>
+                            <button onClick={() => openMentorW9(f, true).catch(() => setError("Couldn't open the W-9."))}
+                              className="flex items-center gap-1 px-2.5 py-1 text-xs text-emerald-700 bg-emerald-50 rounded-lg hover:bg-emerald-100">
+                              <Download className="h-3.5 w-3.5" /> Download
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           )}
 
