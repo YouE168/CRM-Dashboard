@@ -581,7 +581,11 @@ export async function getMenteesForMentor(mentorName: string): Promise<MenteeRow
     .from("mentee_sessions")
     .select("participant_id")
     .in("participant_id", ids);
-  if (sessErr) throw sessErr;
+  // If the count can't be read, still show the mentees with their stored number.
+  if (sessErr) {
+    console.error("Couldn't count sessions per mentee:", sessErr);
+    return data;
+  }
   const counts = new Map<string, number>();
   for (const r of sess ?? []) {
     if (r.participant_id) counts.set(r.participant_id, (counts.get(r.participant_id) ?? 0) + 1);

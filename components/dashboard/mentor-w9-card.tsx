@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FileText, Upload, Download, ShieldCheck } from "lucide-react";
+import { FileText, Upload, Download, Eye, ShieldCheck } from "lucide-react";
 import {
   type MentorW9,
   getMentorW9,
@@ -106,6 +106,14 @@ export function MentorW9Card({
           <Upload className="h-4 w-4" />
           {busy ? "Uploading…" : w9 ? "Replace W-9" : "Upload W-9"}
         </button>
+        {w9 && (
+          <button
+            onClick={() => openMentorW9(w9, false).catch(() => setError("Couldn't open that file."))}
+            className="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200"
+          >
+            <Eye className="h-4 w-4" /> Preview
+          </button>
+        )}
         {w9 && (
           <button
             onClick={() => openMentorW9(w9, true).catch(() => setError("Couldn't open that file."))}

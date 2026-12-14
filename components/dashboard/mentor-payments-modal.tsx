@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  X, Download, FileText, Plus, CheckCircle2, Paperclip, Upload, Undo2, ChevronDown, ChevronRight,
+  X, Download, Eye, FileText, Plus, CheckCircle2, Paperclip, Upload, Undo2, ChevronDown, ChevronRight,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import { addMenteeSession, getMenteesForMentor } from "@/lib/supabase/dashboard-data";
@@ -271,6 +271,12 @@ export function MentorPaymentsModal({
                 )}
               </div>
               <div className="flex gap-2">
+                {w9 && (
+                  <button onClick={() => openMentorW9(w9, false).catch(() => setError("Couldn't open the W-9."))}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">
+                    <Eye className="h-3.5 w-3.5" /> Preview
+                  </button>
+                )}
                 {w9 && (
                   <button onClick={() => openMentorW9(w9, true).catch(() => setError("Couldn't open the W-9."))}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 rounded-lg hover:bg-emerald-100">
