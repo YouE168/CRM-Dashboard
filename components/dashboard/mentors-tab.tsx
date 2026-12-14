@@ -39,6 +39,7 @@ import {
 } from "@/lib/supabase/dashboard-data";
 import { supabase } from "@/lib/supabase/client";
 import { SessionDocuments } from "./session-documents";
+import { MentorPaymentsModal } from "./mentor-payments-modal";
 import { formatDateOnly } from "@/lib/date-utils";
 
 // Types
@@ -562,6 +563,7 @@ export function MentorsTab() {
   const [selectedMentee, setSelectedMentee] = useState<Mentee | null>(null);
   const [showMenteeModal, setShowMenteeModal] = useState(false);
   const [currentMentorName, setCurrentMentorName] = useState("");
+  const [payMentor, setPayMentor] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     try {
@@ -651,8 +653,14 @@ export function MentorsTab() {
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden mb-6">
-        <div className="px-5 py-4 border-b border-gray-100">
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold text-gray-900">Mentor Directory</h2>
+          <button
+            onClick={() => setPayMentor("")}
+            className="px-3 py-1.5 text-xs font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700"
+          >
+            Mentor hours &amp; payments
+          </button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -663,6 +671,7 @@ export function MentorsTab() {
                 <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Active Clients</th>
                 <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Rating</th>
                 <th className="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Status</th>
+                <th className="text-right px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide whitespace-nowrap">Hours &amp; Pay</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
@@ -691,6 +700,14 @@ export function MentorsTab() {
                     >
                       {m.status}
                     </span>
+                  </td>
+                  <td className="px-5 py-3 text-right">
+                    <button
+                      onClick={() => setPayMentor(m.name)}
+                      className="px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 rounded-lg hover:bg-emerald-100 whitespace-nowrap"
+                    >
+                      Hours &amp; payments
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -748,6 +765,13 @@ export function MentorsTab() {
           )}
         </div>
       </div>
+
+      {payMentor !== null && (
+        <MentorPaymentsModal
+          initialMentorName={payMentor}
+          onClose={() => setPayMentor(null)}
+        />
+      )}
 
       {showMenteeModal && selectedMentee && (
         <MenteeDetailsModal

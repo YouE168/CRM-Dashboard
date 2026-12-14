@@ -4,6 +4,7 @@ import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/client";
 import { SessionDocuments } from "@/components/dashboard/session-documents";
+import { MentorW9Card } from "@/components/dashboard/mentor-w9-card";
 import {
   getMentorProfileByEmail,
   createMentorProfile,
@@ -588,6 +589,7 @@ function MentorSettingsContent() {
       duration: s.duration,
       notes: s.notes || "",
       menteeId: s.participant_id || "",
+      paid: !!(s as any).payment_id,
       menteeName:
         (s.participant_id && menteeById[s.participant_id]?.name) ||
         "Unknown mentee",
@@ -664,6 +666,7 @@ function MentorSettingsContent() {
       <div className="max-w-6xl mx-auto px-4 md:px-6 py-8">
         {activeTab === "profile" && (
           <div className="space-y-6">
+            {mentorId && <MentorW9Card mentorId={mentorId} uploaderName={profile.name || mentorName} />}
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">
                 Basic Information
@@ -817,6 +820,15 @@ function MentorSettingsContent() {
                           <span className="text-xs text-gray-500">
                             {formatDateOnly(session.date)}
                           </span>
+                          <span
+                            className={`ml-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                              session.paid
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "bg-amber-100 text-amber-700"
+                            }`}
+                          >
+                            {session.paid ? "Paid" : "Unpaid"}
+                          </span>
                         </div>
                         <p className="text-emerald-600 font-medium">
                           {session.topic}
@@ -831,6 +843,9 @@ function MentorSettingsContent() {
                         </p>
                         <SessionDocuments sessionId={session.id} canUpload />
                       </div>
+                      {session.paid ? (
+                        <span className="text-[11px] text-gray-400 self-start">Locked (paid)</span>
+                      ) : (
                       <div className="flex gap-1">
                         <button
                           onClick={() => {
@@ -857,6 +872,7 @@ function MentorSettingsContent() {
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
+                      )}
                     </div>
                   </div>
                 ))}

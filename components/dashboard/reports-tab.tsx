@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { SessionsChart } from "./sessions-chart";
 import { ClientsByCountyChart } from "./clients-by-county-chart";
 import { ReferralsOutcomesReportModal } from "./referrals-outcomes-report-modal";
+import { MentorPaymentsModal } from "./mentor-payments-modal";
 import { getReportSource, buildReviewQueue } from "@/lib/referrals-outcomes";
 import {
   getParticipants,
@@ -229,6 +230,7 @@ function LogTransactionModal({
 export function ReportsTab({ showToast, profileName }: ReportsTabProps) {
   const [currentView, setCurrentView] = useState<ReportView>("list");
   const [showRefOut, setShowRefOut] = useState(false);
+  const [showMentorPay, setShowMentorPay] = useState(false);
   const [refOutPending, setRefOutPending] = useState(0);
   const loadRefOutPending = useCallback(() => {
     getReportSource()
@@ -740,7 +742,7 @@ export function ReportsTab({ showToast, profileName }: ReportsTabProps) {
       </h2>
       <p className="text-sm text-gray-500 mb-6">{quarterLabel}</p>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <div className="text-center p-3 bg-green-50 rounded-lg">
           <div className="text-2xl font-bold text-green-600">
             {outcomeReport.businessLaunches}
@@ -766,6 +768,18 @@ export function ReportsTab({ showToast, profileName }: ReportsTabProps) {
             {outcomeReport.referrals}
           </div>
           <div className="text-xs text-gray-600">Referrals</div>
+        </div>
+        <div className="text-center p-3 bg-teal-50 rounded-lg">
+          <div className="text-2xl font-bold text-teal-600">
+            {outcomeReport.mentoringSessions}
+          </div>
+          <div className="text-xs text-gray-600">Mentoring Sessions</div>
+        </div>
+        <div className="text-center p-3 bg-sky-50 rounded-lg">
+          <div className="text-2xl font-bold text-sky-600">
+            {outcomeReport.mentoringHours}
+          </div>
+          <div className="text-xs text-gray-600">Mentoring Hours</div>
         </div>
       </div>
     </div>
@@ -987,12 +1001,32 @@ export function ReportsTab({ showToast, profileName }: ReportsTabProps) {
             </div>
             <span className="text-emerald-600 text-sm">→</span>
           </button>
+          <button
+            onClick={() => setShowMentorPay(true)}
+            className="bg-white rounded-xl border border-gray-200 shadow-sm p-5 flex items-start gap-4 hover:border-emerald-300 hover:shadow-md transition-all text-left w-full cursor-pointer"
+          >
+            <div className="p-2.5 rounded-lg shrink-0 bg-emerald-100 text-emerald-600">
+              <Handshake className="h-5 w-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="text-sm font-semibold text-gray-900">
+                Mentor Hours &amp; Payments
+              </h3>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Hours, documents and paid vs unpaid by mentor and date range.
+              </p>
+            </div>
+            <span className="text-emerald-600 text-sm">→</span>
+          </button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <SessionsChart />
           <ClientsByCountyChart data={countyChartData} />
         </div>
       </div>
+      {showMentorPay && (
+        <MentorPaymentsModal onClose={() => setShowMentorPay(false)} />
+      )}
       {showRefOut && (
         <ReferralsOutcomesReportModal
           onClose={() => {

@@ -573,7 +573,20 @@ export async function getMenteesForMentor(mentorName: string): Promise<MenteeRow
     .eq("mentor", mentorName)
     .order("name");
   if (error) throw error;
-  return data;
+  // participants.sessions_completed is a stored number that nothing updates
+  // when a session is logged, so count the real logged sessions instead.
+  const ids = (data ?? []).map((p) => p.id);
+  if (ids.length === 0) return data;
+  const { data: sess, error: sessErr } = await supabase
+    .from("mentee_sessions")
+    .select("participant_id")
+    .in("participant_id", ids);
+  if (sessErr) throw sessErr;
+  const counts = new Map<string, number>();
+  for (const r of sess ?? []) {
+    if (r.participant_id) counts.set(r.participant_id, (counts.get(r.participant_id) ?? 0) + 1);
+  }
+  return data.map((p) => ({ ...p, sessions_completed: counts.get(p.id) ?? 0 }));
 }
 
 export interface MyParticipantRow {
@@ -1040,13 +1053,18 @@ export interface LiveOutcomeReport {
   satisfactionPct: number | null;
   mentorMatches: number;
   referrals: number;
+  // Real logged mentoring (mentee_sessions) - same rows that feed each
+  // mentee's record and the mentor payment report.
+  mentoringSessions: number;
+  mentoringHours: number;
 }
 
 export async function getLiveOutcomeReport(): Promise<LiveOutcomeReport> {
-  const [outcome, participants, referralsRes] = await Promise.all([
+  const [outcome, participants, referralsRes, allSessions] = await Promise.all([
     getLiveOutcomeMetrics("All Programs"),
     getParticipants(),
     supabase.from("partner_collaborations").select("referrals"),
+    getAllMenteeSessions(),
   ]);
   if (referralsRes.error) throw referralsRes.error;
 
@@ -1058,6 +1076,9 @@ export async function getLiveOutcomeReport(): Promise<LiveOutcomeReport> {
     satisfactionPct: outcome.participant_satisfaction_pct,
     mentorMatches,
     referrals,
+    mentoringSessions: allSessions.length,
+    mentoringHours:
+      Math.round((allSessions.reduce((sum, x) => sum + (x.duration || 0), 0) / 60) * 10) / 10,
   };
 }
 
