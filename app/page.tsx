@@ -71,6 +71,7 @@ import { AvatarPositionEditor } from "@/components/dashboard/avatar-position-edi
 import { SharedDocumentsCard } from "@/components/dashboard/shared-documents-card";
 import { MyTimeLogCard } from "@/components/dashboard/my-time-log-card";
 import { SessionDocuments } from "@/components/dashboard/session-documents";
+import { MentorMenteeOverview } from "@/components/dashboard/mentor-mentee-overview";
 import { linkifyText } from "@/lib/linkify";
 import { useRouter } from "next/navigation";
 import {
@@ -4635,6 +4636,13 @@ function RoleBasedDashboardContent({
             </div>
           </div>
         </div>
+
+        {authProfile?.email && (
+          <MentorMenteeOverview
+            mentorEmail={authProfile.email}
+            authorName={authProfile.name || "Mentor"}
+          />
+        )}
 
         <div className="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-xl p-6 border border-indigo-100">
           <div className="flex items-center justify-between flex-wrap gap-4">
