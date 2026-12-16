@@ -236,6 +236,24 @@ export function MentorMenteeOverview({
         </p>
       )}
 
+      <div className="relative">
+        <button
+          onClick={() => setPage(Math.max(0, safePage - 1))}
+          disabled={safePage === 0}
+          className="absolute -left-4 sm:-left-6 top-[72%] -translate-y-1/2 z-10 h-12 w-12 flex items-center justify-center rounded-full border border-gray-200 bg-white shadow-md text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-700"
+          aria-label="Previous mentees"
+        >
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+        <button
+          onClick={() => setPage(Math.min(pageCount - 1, safePage + 1))}
+          disabled={safePage >= pageCount - 1}
+          className="absolute -right-4 sm:-right-6 top-[72%] -translate-y-1/2 z-10 h-12 w-12 flex items-center justify-center rounded-full border border-gray-200 bg-white shadow-md text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-gray-700"
+          aria-label="Next mentees"
+        >
+          <ChevronRight className="h-6 w-6" />
+        </button>
+
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         {visible.map((m, idx) => {
           const mg = goals[m.id] ?? [];
@@ -406,33 +424,16 @@ export function MentorMenteeOverview({
           );
         })}
       </div>
-
-      <div className="flex items-center justify-center gap-3 pt-1">
-        <button
-          onClick={() => setPage(Math.max(0, safePage - 1))}
-          disabled={safePage === 0}
-          className="p-2 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed"
-          aria-label="Previous mentees"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <span className="text-xs text-gray-500 min-w-[110px] text-center">
-          {filtered.length === 0
-            ? "0 mentees"
-            : `${safePage * PAGE_SIZE + 1}\u2013${Math.min(
-                filtered.length,
-                safePage * PAGE_SIZE + PAGE_SIZE,
-              )} of ${filtered.length}`}
-        </span>
-        <button
-          onClick={() => setPage(Math.min(pageCount - 1, safePage + 1))}
-          disabled={safePage >= pageCount - 1}
-          className="p-2 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed"
-          aria-label="Next mentees"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
       </div>
+
+      <p className="text-xs text-gray-500 text-center pt-1">
+        {filtered.length === 0
+          ? "0 mentees"
+          : `${safePage * PAGE_SIZE + 1}\u2013${Math.min(
+              filtered.length,
+              safePage * PAGE_SIZE + PAGE_SIZE,
+            )} of ${filtered.length} mentees`}
+      </p>
     </div>
   );
 }
