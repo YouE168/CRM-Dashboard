@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Target, MessageCircle, Calendar, Copy, Check, ChevronRight, Send } from "lucide-react";
+import { Target, MessageCircle, Calendar, Copy, Check, ChevronRight, ChevronLeft, Send, Search, X } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
 import {
   getMentorProfileByEmail,
@@ -24,6 +24,9 @@ interface MenteeLite {
   program: string;
   sessionsCompleted: number;
 }
+
+// Two mentee cards per page (side by side on wide screens).
+const PAGE_SIZE = 2;
 
 const colors = [
   "bg-emerald-100 text-emerald-700",
@@ -58,6 +61,8 @@ export function MentorMenteeOverview({
   const [copied, setCopied] = useState<string | null>(null);
   const [showAllGoals, setShowAllGoals] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -164,6 +169,18 @@ export function MentorMenteeOverview({
 
   const today = useMemo(() => todayLocal(), []);
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return mentees;
+    return mentees.filter(
+      (m) => m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q),
+    );
+  }, [mentees, query]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount - 1);
+  const visible = filtered.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
+
   if (loading) return null;
   if (mentees.length === 0) return null;
 
@@ -176,18 +193,51 @@ export function MentorMenteeOverview({
             Goals, notes and next session for each mentee, all in one place.
           </p>
         </div>
-        <button
-          onClick={() => router.push("/mentor/dashboard")}
-          className="text-sm text-emerald-700 hover:underline flex items-center gap-1"
-        >
-          Open full mentee view <ChevronRight className="h-4 w-4" />
-        </button>
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="relative">
+            <Search className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(0);
+              }}
+              placeholder="Search by name or email"
+              aria-label="Search mentees by name or email"
+              className="w-64 border border-gray-200 rounded-lg pl-9 pr-8 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            {query && (
+              <button
+                onClick={() => {
+                  setQuery("");
+                  setPage(0);
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-gray-400 hover:text-gray-600"
+                aria-label="Clear search"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <button
+            onClick={() => router.push("/mentor/dashboard")}
+            className="text-sm text-emerald-700 hover:underline flex items-center gap-1"
+          >
+            Open full mentee view <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       {error && <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
 
+      {filtered.length === 0 && (
+        <p className="text-sm text-gray-500 bg-white border border-gray-100 rounded-xl px-4 py-6 text-center">
+          No mentees match &ldquo;{query}&rdquo;.
+        </p>
+      )}
+
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        {mentees.map((m, idx) => {
+        {visible.map((m, idx) => {
           const mg = goals[m.id] ?? [];
           const done = mg.filter((g) => g.completed).length;
           const pct = mg.length ? Math.round((done / mg.length) * 100) : 0;
@@ -355,6 +405,33 @@ export function MentorMenteeOverview({
             </div>
           );
         })}
+      </div>
+
+      <div className="flex items-center justify-center gap-3 pt-1">
+        <button
+          onClick={() => setPage(Math.max(0, safePage - 1))}
+          disabled={safePage === 0}
+          className="p-2 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed"
+          aria-label="Previous mentees"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <span className="text-xs text-gray-500 min-w-[110px] text-center">
+          {filtered.length === 0
+            ? "0 mentees"
+            : `${safePage * PAGE_SIZE + 1}\u2013${Math.min(
+                filtered.length,
+                safePage * PAGE_SIZE + PAGE_SIZE,
+              )} of ${filtered.length}`}
+        </span>
+        <button
+          onClick={() => setPage(Math.min(pageCount - 1, safePage + 1))}
+          disabled={safePage >= pageCount - 1}
+          className="p-2 rounded-full border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-30 disabled:cursor-not-allowed"
+          aria-label="Next mentees"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
       </div>
     </div>
   );
