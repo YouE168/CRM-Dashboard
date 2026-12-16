@@ -240,7 +240,7 @@ export function MentorMenteeOverview({
         <button
           onClick={() => setPage(Math.max(0, safePage - 1))}
           disabled={safePage === 0}
-          className="absolute -left-4 sm:-left-6 top-[40%] -translate-y-1/2 z-10 h-12 w-12 flex items-center justify-center rounded-full bg-emerald-600 text-white shadow-md hover:bg-emerald-700 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-emerald-600"
+          className="absolute -left-4 sm:-left-6 top-[48%] -translate-y-1/2 z-10 h-12 w-12 flex items-center justify-center rounded-full bg-emerald-600 text-white shadow-md hover:bg-emerald-700 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-emerald-600"
           aria-label="Previous mentees"
         >
           <ChevronLeft className="h-6 w-6" />
@@ -248,7 +248,7 @@ export function MentorMenteeOverview({
         <button
           onClick={() => setPage(Math.min(pageCount - 1, safePage + 1))}
           disabled={safePage >= pageCount - 1}
-          className="absolute -right-4 sm:-right-6 top-[40%] -translate-y-1/2 z-10 h-12 w-12 flex items-center justify-center rounded-full bg-emerald-600 text-white shadow-md hover:bg-emerald-700 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-emerald-600"
+          className="absolute -right-4 sm:-right-6 top-[48%] -translate-y-1/2 z-10 h-12 w-12 flex items-center justify-center rounded-full bg-emerald-600 text-white shadow-md hover:bg-emerald-700 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-emerald-600"
           aria-label="Next mentees"
         >
           <ChevronRight className="h-6 w-6" />
