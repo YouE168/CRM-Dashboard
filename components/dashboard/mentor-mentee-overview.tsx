@@ -313,9 +313,14 @@ export function MentorMenteeOverview({
 
               <div className="px-5 py-4 border-b border-gray-50">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+                  <button
+                    onClick={() => router.push(`/mentor/dashboard?mentee=${m.id}&tab=goals`)}
+                    className="group text-sm font-semibold text-gray-900 flex items-center gap-1.5 hover:text-emerald-700"
+                    title={`Open ${m.name.split(" ")[0] || "mentee"}'s goals`}
+                  >
                     <Target className="h-4 w-4 text-emerald-600" /> Goals
-                  </p>
+                    <ChevronRight className="h-4 w-4 text-gray-300 group-hover:text-emerald-600" />
+                  </button>
                   <span className="text-xs text-gray-500">
                     {mg.length === 0 ? "None yet" : `${done} of ${mg.length} done · ${pct}%`}
                   </span>
@@ -379,9 +384,14 @@ export function MentorMenteeOverview({
               </div>
 
               <div className="px-5 py-4">
-                <p className="text-sm font-semibold text-gray-900 flex items-center gap-1.5 mb-1">
+                <button
+                  onClick={() => router.push(`/mentor/dashboard?mentee=${m.id}&tab=notes`)}
+                  className="group text-sm font-semibold text-gray-900 flex items-center gap-1.5 mb-1 hover:text-emerald-700"
+                  title={`Open ${m.name.split(" ")[0] || "mentee"}'s notes`}
+                >
                   <MessageCircle className="h-4 w-4 text-amber-600" /> Notes
-                </p>
+                  <ChevronRight className="h-4 w-4 text-gray-300 group-hover:text-emerald-600" />
+                </button>
                 <p className="text-[11px] text-gray-400 mb-2">
                   Notes here are shared with {m.name.split(" ")[0] || "the mentee"}.
                 </p>

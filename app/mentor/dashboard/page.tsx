@@ -86,10 +86,12 @@ function MenteeDetailModal({
   mentee,
   onClose,
   mentorName,
+  initialTab = "goals",
 }: {
   mentee: Mentee;
   onClose: () => void;
   mentorName: string;
+  initialTab?: "goals" | "notes" | "info";
 }) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -97,7 +99,7 @@ function MenteeDetailModal({
   const [showAllGoals, setShowAllGoals] = useState(false);
   const [activeTab, setActiveTab] = useState<
     "goals" | "notes" | "info"
-  >("goals");
+  >(initialTab);
 
   useEffect(() => {
     let cancelled = false;
@@ -443,6 +445,11 @@ export default function MentorDashboardPage() {
   const [mentorRatingCount, setMentorRatingCount] = useState(0);
   const [menteeGoalsMap, setMenteeGoalsMap] = useState<Record<string, { completed: boolean }[]>>({});
   const [selectedMentee, setSelectedMentee] = useState<Mentee | null>(null);
+  const [initialTab, setInitialTab] = useState<"goals" | "notes" | "info">("goals");
+  const openMentee = (m: Mentee, tab: "goals" | "notes" | "info" = "goals") => {
+    setInitialTab(tab);
+    setSelectedMentee(m);
+  };
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -496,6 +503,17 @@ export default function MentorDashboardPage() {
         }));
         if (!cancelled) {
           setMentees(menteeList);
+          // Deep link from the home page: /mentor/dashboard?mentee=<id>&tab=goals|notes
+          const sp = new URLSearchParams(window.location.search);
+          const linkedId = sp.get("mentee");
+          if (linkedId) {
+            const linked = menteeList.find((m) => m.id === linkedId);
+            if (linked) {
+              const t = sp.get("tab");
+              setInitialTab(t === "notes" || t === "info" ? t : "goals");
+              setSelectedMentee(linked);
+            }
+          }
           // Prefer the real, live average from mentor_ratings (participants
           // rating this mentor in-app) once at least one rating exists;
           // otherwise fall back to the static mentors.rating column.
@@ -698,7 +716,7 @@ export default function MentorDashboardPage() {
                 <div
                   key={mentee.id}
                   className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition-all cursor-pointer"
-                  onClick={() => setSelectedMentee(mentee)}
+                  onClick={() => openMentee(mentee)}
                 >
                   <div className="flex items-start justify-between flex-wrap gap-4">
                     <div className="flex items-center gap-4">
@@ -737,7 +755,7 @@ export default function MentorDashboardPage() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedMentee(mentee);
+                          openMentee(mentee);
                         }}
                         className="px-3 py-1.5 text-sm text-emerald-600 bg-emerald-50 rounded-lg hover:bg-emerald-100"
                       >
@@ -775,8 +793,13 @@ export default function MentorDashboardPage() {
       {/* Mentee Detail Modal */}
       {selectedMentee && (
         <MenteeDetailModal
+          key={`${selectedMentee.id}-${initialTab}`}
           mentee={selectedMentee}
-          onClose={() => setSelectedMentee(null)}
+          initialTab={initialTab}
+          onClose={() => {
+            setSelectedMentee(null);
+            window.history.replaceState(null, "", "/mentor/dashboard");
+          }}
           mentorName={profile?.name || "Mentor"}
         />
       )}
